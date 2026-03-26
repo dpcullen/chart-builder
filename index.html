@@ -20,255 +20,361 @@
       </svg>
       <h1>ChartCraft</h1>
     </div>
-    <p class="tagline">Create beautiful PowerPoint charts in seconds</p>
+    <!-- Mode tabs -->
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="chart">Chart</button>
+      <button class="mode-tab" data-mode="table">Marvin Table</button>
+    </div>
+    <p class="tagline">Create beautiful PowerPoint charts &amp; tables</p>
   </header>
 
   <main>
     <!-- Left Panel: Controls -->
     <aside class="controls-panel">
-      <!-- Chart Type -->
-      <section class="control-section">
-        <h2>Chart Type</h2>
-        <div class="chart-type-grid">
-          <button class="chart-type-btn active" data-type="column" title="Column">
-            <svg viewBox="0 0 40 40"><rect x="4" y="20" width="8" height="16" rx="1" fill="currentColor"/><rect x="16" y="10" width="8" height="26" rx="1" fill="currentColor"/><rect x="28" y="15" width="8" height="21" rx="1" fill="currentColor"/></svg>
-            <span>Column</span>
-          </button>
-          <button class="chart-type-btn" data-type="bar" title="Bar">
-            <svg viewBox="0 0 40 40"><rect x="4" y="4" width="28" height="8" rx="1" fill="currentColor"/><rect x="4" y="16" width="20" height="8" rx="1" fill="currentColor"/><rect x="4" y="28" width="32" height="8" rx="1" fill="currentColor"/></svg>
-            <span>Bar</span>
-          </button>
-          <button class="chart-type-btn" data-type="stackedColumn" title="Stacked Column">
-            <svg viewBox="0 0 40 40"><rect x="4" y="20" width="8" height="8" rx="0" fill="currentColor" opacity="0.5"/><rect x="4" y="28" width="8" height="8" rx="1" fill="currentColor"/><rect x="16" y="10" width="8" height="13" rx="0" fill="currentColor" opacity="0.5"/><rect x="16" y="23" width="8" height="13" rx="1" fill="currentColor"/><rect x="28" y="15" width="8" height="10" rx="0" fill="currentColor" opacity="0.5"/><rect x="28" y="25" width="8" height="11" rx="1" fill="currentColor"/></svg>
-            <span>Stacked</span>
-          </button>
-          <button class="chart-type-btn" data-type="stackedBar" title="Stacked Bar">
-            <svg viewBox="0 0 40 40"><rect x="4" y="4" width="16" height="8" rx="0" fill="currentColor"/><rect x="20" y="4" width="12" height="8" rx="1" fill="currentColor" opacity="0.5"/><rect x="4" y="16" width="12" height="8" rx="0" fill="currentColor"/><rect x="16" y="16" width="8" height="8" rx="1" fill="currentColor" opacity="0.5"/><rect x="4" y="28" width="20" height="8" rx="0" fill="currentColor"/><rect x="24" y="28" width="8" height="8" rx="1" fill="currentColor" opacity="0.5"/></svg>
-            <span>Stacked Bar</span>
-          </button>
-          <button class="chart-type-btn" data-type="line" title="Line">
-            <svg viewBox="0 0 40 40"><polyline points="4,30 14,18 26,22 36,8" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
-            <span>Line</span>
-          </button>
-          <button class="chart-type-btn" data-type="area" title="Area">
-            <svg viewBox="0 0 40 40"><polygon points="4,36 4,30 14,18 26,22 36,8 36,36" fill="currentColor" opacity="0.3"/><polyline points="4,30 14,18 26,22 36,8" stroke="currentColor" stroke-width="2" fill="none"/></svg>
-            <span>Area</span>
-          </button>
-          <button class="chart-type-btn" data-type="pie" title="Pie">
-            <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20,20 L20,4 A16,16 0 0,1 34.9,25.6 Z" fill="currentColor" opacity="0.7"/><path d="M20,20 L34.9,25.6 A16,16 0 0,1 10,33.8 Z" fill="currentColor" opacity="0.4"/></svg>
-            <span>Pie</span>
-          </button>
-          <button class="chart-type-btn" data-type="doughnut" title="Doughnut">
-            <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="7" opacity="0.3"/><path d="M20,6 A14,14 0 0,1 33,24" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="butt"/></svg>
-            <span>Doughnut</span>
-          </button>
-          <button class="chart-type-btn" data-type="waterfall" title="Waterfall">
-            <svg viewBox="0 0 40 40"><rect x="3" y="8" width="6" height="16" rx="1" fill="currentColor"/><rect x="11" y="8" width="6" height="8" rx="1" fill="currentColor" opacity="0.5"/><rect x="19" y="12" width="6" height="10" rx="1" fill="currentColor" opacity="0.5"/><rect x="27" y="6" width="6" height="6" rx="1" fill="currentColor" opacity="0.5"/><rect x="35" y="6" width="0" height="0"/><line x1="3" y1="24" x2="40" y2="24" stroke="currentColor" stroke-width="1" stroke-dasharray="2,2" opacity="0.4"/></svg>
-            <span>Waterfall</span>
-          </button>
-          <button class="chart-type-btn" data-type="combo" title="Combo">
-            <svg viewBox="0 0 40 40"><rect x="4" y="20" width="8" height="16" rx="1" fill="currentColor" opacity="0.5"/><rect x="16" y="14" width="8" height="22" rx="1" fill="currentColor" opacity="0.5"/><rect x="28" y="18" width="8" height="18" rx="1" fill="currentColor" opacity="0.5"/><polyline points="8,16 20,8 32,12" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="8" cy="16" r="2" fill="currentColor"/><circle cx="20" cy="8" r="2" fill="currentColor"/><circle cx="32" cy="12" r="2" fill="currentColor"/></svg>
-            <span>Combo</span>
-          </button>
-          <button class="chart-type-btn" data-type="hundredPercent" title="100% Stacked">
-            <svg viewBox="0 0 40 40"><rect x="6" y="4" width="8" height="14" rx="0" fill="currentColor" opacity="0.4"/><rect x="6" y="18" width="8" height="18" rx="1" fill="currentColor"/><rect x="16" y="4" width="8" height="20" rx="0" fill="currentColor" opacity="0.4"/><rect x="16" y="24" width="8" height="12" rx="1" fill="currentColor"/><rect x="26" y="4" width="8" height="10" rx="0" fill="currentColor" opacity="0.4"/><rect x="26" y="14" width="8" height="22" rx="1" fill="currentColor"/></svg>
-            <span>100%</span>
-          </button>
-          <button class="chart-type-btn" data-type="scatter" title="Scatter">
-            <svg viewBox="0 0 40 40"><circle cx="8" cy="28" r="2.5" fill="currentColor"/><circle cx="14" cy="18" r="2.5" fill="currentColor"/><circle cx="22" cy="22" r="2.5" fill="currentColor"/><circle cx="28" cy="12" r="2.5" fill="currentColor"/><circle cx="34" cy="8" r="2.5" fill="currentColor"/></svg>
-            <span>Scatter</span>
-          </button>
-        </div>
-      </section>
 
-      <!-- Chart Options -->
-      <section class="control-section">
-        <h2>Chart Options</h2>
-        <div class="option-row">
-          <label for="chartTitle">Title</label>
-          <input type="text" id="chartTitle" placeholder="Enter chart title" value="Revenue by Year">
-        </div>
-        <div class="option-row">
-          <label for="chartSubtitle">Subtitle</label>
-          <input type="text" id="chartSubtitle" placeholder="Optional subtitle" value="">
-        </div>
-        <div class="option-row">
-          <label for="sourceNote">Source / Footnote</label>
-          <input type="text" id="sourceNote" placeholder="Source: Company data" value="">
-        </div>
-        <div class="option-row checkbox-row">
-          <label><input type="checkbox" id="showLegend" checked> Show Legend</label>
-        </div>
-        <div class="option-row checkbox-row">
-          <label><input type="checkbox" id="showDataLabels" checked> Show Data Labels</label>
-        </div>
-        <div class="option-row checkbox-row">
-          <label><input type="checkbox" id="showGridlines"> Show Gridlines</label>
-        </div>
-        <div class="option-row checkbox-row">
-          <label><input type="checkbox" id="showCagr"> Show CAGR Line</label>
-        </div>
-        <div class="option-row cagr-options" id="cagrOptions" style="display:none;">
-          <label for="cagrStart">From column</label>
-          <select id="cagrStart"></select>
-          <label for="cagrEnd">To column</label>
-          <select id="cagrEnd"></select>
-          <label for="cagrSeries">Series</label>
-          <select id="cagrSeriesSelect"></select>
-        </div>
-      </section>
+      <!-- ====== CHART MODE CONTROLS ====== -->
+      <div id="chartControls">
+        <!-- Chart Type -->
+        <section class="control-section">
+          <h2>Chart Type</h2>
+          <div class="chart-type-grid">
+            <button class="chart-type-btn active" data-type="column" title="Column">
+              <svg viewBox="0 0 40 40"><rect x="4" y="20" width="8" height="16" rx="1" fill="currentColor"/><rect x="16" y="10" width="8" height="26" rx="1" fill="currentColor"/><rect x="28" y="15" width="8" height="21" rx="1" fill="currentColor"/></svg>
+              <span>Column</span>
+            </button>
+            <button class="chart-type-btn" data-type="bar" title="Bar">
+              <svg viewBox="0 0 40 40"><rect x="4" y="4" width="28" height="8" rx="1" fill="currentColor"/><rect x="4" y="16" width="20" height="8" rx="1" fill="currentColor"/><rect x="4" y="28" width="32" height="8" rx="1" fill="currentColor"/></svg>
+              <span>Bar</span>
+            </button>
+            <button class="chart-type-btn" data-type="stackedColumn" title="Stacked Column">
+              <svg viewBox="0 0 40 40"><rect x="4" y="20" width="8" height="8" rx="0" fill="currentColor" opacity="0.5"/><rect x="4" y="28" width="8" height="8" rx="1" fill="currentColor"/><rect x="16" y="10" width="8" height="13" rx="0" fill="currentColor" opacity="0.5"/><rect x="16" y="23" width="8" height="13" rx="1" fill="currentColor"/><rect x="28" y="15" width="8" height="10" rx="0" fill="currentColor" opacity="0.5"/><rect x="28" y="25" width="8" height="11" rx="1" fill="currentColor"/></svg>
+              <span>Stacked</span>
+            </button>
+            <button class="chart-type-btn" data-type="stackedBar" title="Stacked Bar">
+              <svg viewBox="0 0 40 40"><rect x="4" y="4" width="16" height="8" rx="0" fill="currentColor"/><rect x="20" y="4" width="12" height="8" rx="1" fill="currentColor" opacity="0.5"/><rect x="4" y="16" width="12" height="8" rx="0" fill="currentColor"/><rect x="16" y="16" width="8" height="8" rx="1" fill="currentColor" opacity="0.5"/><rect x="4" y="28" width="20" height="8" rx="0" fill="currentColor"/><rect x="24" y="28" width="8" height="8" rx="1" fill="currentColor" opacity="0.5"/></svg>
+              <span>Stacked Bar</span>
+            </button>
+            <button class="chart-type-btn" data-type="line" title="Line">
+              <svg viewBox="0 0 40 40"><polyline points="4,30 14,18 26,22 36,8" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+              <span>Line</span>
+            </button>
+            <button class="chart-type-btn" data-type="area" title="Area">
+              <svg viewBox="0 0 40 40"><polygon points="4,36 4,30 14,18 26,22 36,8 36,36" fill="currentColor" opacity="0.3"/><polyline points="4,30 14,18 26,22 36,8" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+              <span>Area</span>
+            </button>
+            <button class="chart-type-btn" data-type="pie" title="Pie">
+              <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20,20 L20,4 A16,16 0 0,1 34.9,25.6 Z" fill="currentColor" opacity="0.7"/><path d="M20,20 L34.9,25.6 A16,16 0 0,1 10,33.8 Z" fill="currentColor" opacity="0.4"/></svg>
+              <span>Pie</span>
+            </button>
+            <button class="chart-type-btn" data-type="doughnut" title="Doughnut">
+              <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="7" opacity="0.3"/><path d="M20,6 A14,14 0 0,1 33,24" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="butt"/></svg>
+              <span>Doughnut</span>
+            </button>
+            <button class="chart-type-btn" data-type="waterfall" title="Waterfall">
+              <svg viewBox="0 0 40 40"><rect x="3" y="8" width="6" height="16" rx="1" fill="currentColor"/><rect x="11" y="8" width="6" height="8" rx="1" fill="currentColor" opacity="0.5"/><rect x="19" y="12" width="6" height="10" rx="1" fill="currentColor" opacity="0.5"/><rect x="27" y="6" width="6" height="6" rx="1" fill="currentColor" opacity="0.5"/><line x1="3" y1="24" x2="40" y2="24" stroke="currentColor" stroke-width="1" stroke-dasharray="2,2" opacity="0.4"/></svg>
+              <span>Waterfall</span>
+            </button>
+            <button class="chart-type-btn" data-type="combo" title="Combo">
+              <svg viewBox="0 0 40 40"><rect x="4" y="20" width="8" height="16" rx="1" fill="currentColor" opacity="0.5"/><rect x="16" y="14" width="8" height="22" rx="1" fill="currentColor" opacity="0.5"/><rect x="28" y="18" width="8" height="18" rx="1" fill="currentColor" opacity="0.5"/><polyline points="8,16 20,8 32,12" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="8" cy="16" r="2" fill="currentColor"/><circle cx="20" cy="8" r="2" fill="currentColor"/><circle cx="32" cy="12" r="2" fill="currentColor"/></svg>
+              <span>Combo</span>
+            </button>
+            <button class="chart-type-btn" data-type="hundredPercent" title="100% Stacked">
+              <svg viewBox="0 0 40 40"><rect x="6" y="4" width="8" height="14" rx="0" fill="currentColor" opacity="0.4"/><rect x="6" y="18" width="8" height="18" rx="1" fill="currentColor"/><rect x="16" y="4" width="8" height="20" rx="0" fill="currentColor" opacity="0.4"/><rect x="16" y="24" width="8" height="12" rx="1" fill="currentColor"/><rect x="26" y="4" width="8" height="10" rx="0" fill="currentColor" opacity="0.4"/><rect x="26" y="14" width="8" height="22" rx="1" fill="currentColor"/></svg>
+              <span>100%</span>
+            </button>
+            <button class="chart-type-btn" data-type="scatter" title="Scatter">
+              <svg viewBox="0 0 40 40"><circle cx="8" cy="28" r="2.5" fill="currentColor"/><circle cx="14" cy="18" r="2.5" fill="currentColor"/><circle cx="22" cy="22" r="2.5" fill="currentColor"/><circle cx="28" cy="12" r="2.5" fill="currentColor"/><circle cx="34" cy="8" r="2.5" fill="currentColor"/></svg>
+              <span>Scatter</span>
+            </button>
+          </div>
+        </section>
 
-      <!-- Color Theme -->
-      <section class="control-section">
-        <h2>Color Theme</h2>
-        <div class="theme-grid">
-          <button class="theme-btn active" data-theme="corporate" title="Corporate Blue">
-            <span class="swatch" style="background:#4F6BF6"></span>
-            <span class="swatch" style="background:#6C8AFF"></span>
-            <span class="swatch" style="background:#A5B4FC"></span>
-            <span class="swatch" style="background:#C7D2FE"></span>
-          </button>
-          <button class="theme-btn" data-theme="vibrant" title="Vibrant">
-            <span class="swatch" style="background:#EF4444"></span>
-            <span class="swatch" style="background:#F59E0B"></span>
-            <span class="swatch" style="background:#10B981"></span>
-            <span class="swatch" style="background:#3B82F6"></span>
-          </button>
-          <button class="theme-btn" data-theme="muted" title="Muted">
-            <span class="swatch" style="background:#6B7280"></span>
-            <span class="swatch" style="background:#9CA3AF"></span>
-            <span class="swatch" style="background:#D1D5DB"></span>
-            <span class="swatch" style="background:#374151"></span>
-          </button>
-          <button class="theme-btn" data-theme="earth" title="Earth Tones">
-            <span class="swatch" style="background:#92400E"></span>
-            <span class="swatch" style="background:#B45309"></span>
-            <span class="swatch" style="background:#D97706"></span>
-            <span class="swatch" style="background:#78350F"></span>
-          </button>
-          <button class="theme-btn" data-theme="ocean" title="Ocean">
-            <span class="swatch" style="background:#0E7490"></span>
-            <span class="swatch" style="background:#0891B2"></span>
-            <span class="swatch" style="background:#06B6D4"></span>
-            <span class="swatch" style="background:#155E75"></span>
-          </button>
-          <button class="theme-btn" data-theme="mckinsey" title="McKinsey">
-            <span class="swatch" style="background:#003A70"></span>
-            <span class="swatch" style="background:#0070C0"></span>
-            <span class="swatch" style="background:#00B0F0"></span>
-            <span class="swatch" style="background:#89CFF0"></span>
-          </button>
-        </div>
-      </section>
+        <!-- Chart Options -->
+        <section class="control-section">
+          <h2>Chart Options</h2>
+          <div class="option-row">
+            <label for="chartTitle">Title</label>
+            <input type="text" id="chartTitle" placeholder="Enter chart title" value="Revenue by Year">
+          </div>
+          <div class="option-row">
+            <label for="chartSubtitle">Subtitle</label>
+            <input type="text" id="chartSubtitle" placeholder="Optional subtitle" value="">
+          </div>
+          <div class="option-row">
+            <label for="sourceNote">Source / Footnote</label>
+            <input type="text" id="sourceNote" placeholder="Source: Company data" value="">
+          </div>
+          <div class="option-row checkbox-row">
+            <label><input type="checkbox" id="showLegend" checked> Show Legend</label>
+          </div>
+          <div class="option-row checkbox-row">
+            <label><input type="checkbox" id="showDataLabels" checked> Show Data Labels</label>
+          </div>
+          <div class="option-row checkbox-row">
+            <label><input type="checkbox" id="showGridlines"> Show Gridlines</label>
+          </div>
+          <div class="option-row checkbox-row">
+            <label><input type="checkbox" id="showCagr"> Show CAGR Line</label>
+          </div>
+          <div class="option-row cagr-options" id="cagrOptions" style="display:none;">
+            <label for="cagrStart">From column</label>
+            <select id="cagrStart"></select>
+            <label for="cagrEnd">To column</label>
+            <select id="cagrEnd"></select>
+            <label for="cagrSeries">Series</label>
+            <select id="cagrSeriesSelect"></select>
+          </div>
+        </section>
 
-      <!-- Slide Layout -->
-      <section class="control-section">
-        <h2>Slide Layout</h2>
-        <div class="option-row">
-          <label for="slideLayout">Position</label>
-          <select id="slideLayout">
-            <option value="full">Full Slide</option>
-            <option value="left">Left Half</option>
-            <option value="right">Right Half</option>
-            <option value="top">Top Half</option>
-            <option value="bottom">Bottom Half</option>
-            <option value="center" selected>Center (with margins)</option>
-          </select>
-        </div>
-        <div class="option-row">
-          <label for="fontSize">Label Size</label>
-          <select id="fontSize">
-            <option value="auto" selected>Auto</option>
-            <option value="8">8pt</option>
-            <option value="9">9pt</option>
-            <option value="10">10pt</option>
-            <option value="11">11pt</option>
-            <option value="12">12pt</option>
-            <option value="14">14pt</option>
-          </select>
-        </div>
-      </section>
+        <!-- Series Colors -->
+        <section class="control-section">
+          <h2>Series Colors <span class="hint">(click swatch to change)</span></h2>
+          <div id="seriesColorList" class="series-color-list"></div>
+          <div class="theme-grid" style="margin-top:10px;">
+            <button class="theme-btn active" data-theme="corporate" title="Corporate Blue">
+              <span class="swatch" style="background:#4F6BF6"></span>
+              <span class="swatch" style="background:#6C8AFF"></span>
+              <span class="swatch" style="background:#A5B4FC"></span>
+              <span class="swatch" style="background:#C7D2FE"></span>
+            </button>
+            <button class="theme-btn" data-theme="vibrant" title="Vibrant">
+              <span class="swatch" style="background:#EF4444"></span>
+              <span class="swatch" style="background:#F59E0B"></span>
+              <span class="swatch" style="background:#10B981"></span>
+              <span class="swatch" style="background:#3B82F6"></span>
+            </button>
+            <button class="theme-btn" data-theme="muted" title="Muted">
+              <span class="swatch" style="background:#6B7280"></span>
+              <span class="swatch" style="background:#9CA3AF"></span>
+              <span class="swatch" style="background:#D1D5DB"></span>
+              <span class="swatch" style="background:#374151"></span>
+            </button>
+            <button class="theme-btn" data-theme="earth" title="Earth Tones">
+              <span class="swatch" style="background:#92400E"></span>
+              <span class="swatch" style="background:#B45309"></span>
+              <span class="swatch" style="background:#D97706"></span>
+              <span class="swatch" style="background:#78350F"></span>
+            </button>
+            <button class="theme-btn" data-theme="ocean" title="Ocean">
+              <span class="swatch" style="background:#0E7490"></span>
+              <span class="swatch" style="background:#0891B2"></span>
+              <span class="swatch" style="background:#06B6D4"></span>
+              <span class="swatch" style="background:#155E75"></span>
+            </button>
+            <button class="theme-btn" data-theme="mckinsey" title="McKinsey">
+              <span class="swatch" style="background:#003A70"></span>
+              <span class="swatch" style="background:#0070C0"></span>
+              <span class="swatch" style="background:#00B0F0"></span>
+              <span class="swatch" style="background:#89CFF0"></span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Slide Layout -->
+        <section class="control-section">
+          <h2>Slide Layout</h2>
+          <div class="option-row">
+            <label for="slideLayout">Position</label>
+            <select id="slideLayout">
+              <option value="full">Full Slide</option>
+              <option value="left">Left Half</option>
+              <option value="right">Right Half</option>
+              <option value="top">Top Half</option>
+              <option value="bottom">Bottom Half</option>
+              <option value="center" selected>Center (with margins)</option>
+            </select>
+          </div>
+          <div class="option-row">
+            <label for="fontSize">Base Font Size</label>
+            <select id="fontSize">
+              <option value="auto" selected>Auto</option>
+              <option value="8">8pt</option>
+              <option value="9">9pt</option>
+              <option value="10">10pt</option>
+              <option value="11">11pt</option>
+              <option value="12">12pt</option>
+              <option value="14">14pt</option>
+            </select>
+          </div>
+        </section>
+      </div>
+
+      <!-- ====== MARVIN TABLE CONTROLS ====== -->
+      <div id="tableControls" style="display:none;">
+        <section class="control-section">
+          <h2>Table Layout</h2>
+          <div class="option-row">
+            <label for="mtRows">Rows</label>
+            <input type="number" id="mtRows" value="4" min="1" max="20" class="num-input">
+          </div>
+          <div class="option-row">
+            <label for="mtCols">Columns</label>
+            <input type="number" id="mtCols" value="3" min="1" max="10" class="num-input">
+          </div>
+        </section>
+        <section class="control-section">
+          <h2>Header Options</h2>
+          <div class="option-row checkbox-row">
+            <label><input type="checkbox" id="mtHeaderRow" checked> Header Row (top)</label>
+          </div>
+          <div class="option-row checkbox-row">
+            <label><input type="checkbox" id="mtHeaderCol"> Header Column (left)</label>
+          </div>
+        </section>
+        <section class="control-section">
+          <h2>Dividers</h2>
+          <div class="option-row checkbox-row">
+            <label><input type="checkbox" id="mtRowDividers" checked> Row Dividers</label>
+          </div>
+          <div class="option-row checkbox-row">
+            <label><input type="checkbox" id="mtColDividers" checked> Column Dividers</label>
+          </div>
+        </section>
+        <section class="control-section">
+          <h2>Style</h2>
+          <div class="option-row">
+            <label for="mtHeaderColor">Header Color</label>
+            <input type="color" id="mtHeaderColor" value="#4F6BF6" class="color-input-full">
+          </div>
+          <div class="option-row">
+            <label for="mtCellColor">Cell Color</label>
+            <input type="color" id="mtCellColor" value="#F3F4F6" class="color-input-full">
+          </div>
+          <div class="option-row">
+            <label for="mtTextColor">Text Color</label>
+            <input type="color" id="mtTextColor" value="#1a1d23" class="color-input-full">
+          </div>
+          <div class="option-row">
+            <label for="mtBorderRadius">Corner Rounding</label>
+            <select id="mtBorderRadius">
+              <option value="0">Sharp corners</option>
+              <option value="4" selected>Slight rounding</option>
+              <option value="8">Rounded</option>
+            </select>
+          </div>
+          <div class="option-row">
+            <label for="mtCellGap">Cell Gap (px)</label>
+            <input type="number" id="mtCellGap" value="3" min="0" max="12" class="num-input">
+          </div>
+        </section>
+      </div>
     </aside>
 
     <!-- Center: Data + Preview -->
     <div class="main-content">
-      <!-- Data Entry -->
-      <section class="data-section">
-        <div class="data-header">
-          <h2>Data</h2>
-          <div class="data-actions">
-            <button id="addRowBtn" class="small-btn">+ Row</button>
-            <button id="addColBtn" class="small-btn">+ Column</button>
-            <button id="removeRowBtn" class="small-btn danger">− Row</button>
-            <button id="removeColBtn" class="small-btn danger">− Column</button>
-            <button id="pasteBtn" class="small-btn" title="Paste from Excel/Sheets">📋 Paste</button>
-          </div>
-        </div>
-        <div class="table-wrapper">
-          <table id="dataTable">
-            <thead>
-              <tr>
-                <th class="row-header"></th>
-                <th><input type="text" value="2020" class="col-header-input"></th>
-                <th><input type="text" value="2021" class="col-header-input"></th>
-                <th><input type="text" value="2022" class="col-header-input"></th>
-                <th><input type="text" value="2023" class="col-header-input"></th>
-                <th><input type="text" value="2024" class="col-header-input"></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="row-header"><input type="text" value="Product A" class="row-label-input"></td>
-                <td><input type="number" value="120"></td>
-                <td><input type="number" value="150"></td>
-                <td><input type="number" value="180"></td>
-                <td><input type="number" value="220"></td>
-                <td><input type="number" value="280"></td>
-              </tr>
-              <tr>
-                <td class="row-header"><input type="text" value="Product B" class="row-label-input"></td>
-                <td><input type="number" value="80"></td>
-                <td><input type="number" value="95"></td>
-                <td><input type="number" value="110"></td>
-                <td><input type="number" value="140"></td>
-                <td><input type="number" value="175"></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <!-- Paste modal -->
-        <div id="pasteModal" class="modal" style="display:none;">
-          <div class="modal-content">
-            <h3>Paste Data</h3>
-            <p>Paste tab-separated data from Excel or Google Sheets below. First row = column headers, first column = series names.</p>
-            <textarea id="pasteArea" rows="10" placeholder="Paste here..."></textarea>
-            <div class="modal-actions">
-              <button id="pasteConfirm" class="btn primary">Import</button>
-              <button id="pasteCancel" class="btn">Cancel</button>
+
+      <!-- ====== CHART MODE CONTENT ====== -->
+      <div id="chartContent">
+        <!-- Data Entry -->
+        <section class="data-section">
+          <div class="data-header">
+            <h2>Data</h2>
+            <div class="data-actions">
+              <button id="addRowBtn" class="small-btn">+ Row</button>
+              <button id="addColBtn" class="small-btn">+ Column</button>
+              <button id="removeRowBtn" class="small-btn danger">- Row</button>
+              <button id="removeColBtn" class="small-btn danger">- Column</button>
+              <button id="pasteBtn" class="small-btn" title="Paste from Excel/Sheets">Paste</button>
             </div>
           </div>
-        </div>
-      </section>
+          <div class="table-wrapper">
+            <table id="dataTable">
+              <thead>
+                <tr>
+                  <th class="row-header"></th>
+                  <th><input type="text" value="2020" class="col-header-input"></th>
+                  <th><input type="text" value="2021" class="col-header-input"></th>
+                  <th><input type="text" value="2022" class="col-header-input"></th>
+                  <th><input type="text" value="2023" class="col-header-input"></th>
+                  <th><input type="text" value="2024" class="col-header-input"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="row-header"><input type="text" value="Product A" class="row-label-input"></td>
+                  <td><input type="number" value="120"></td>
+                  <td><input type="number" value="150"></td>
+                  <td><input type="number" value="180"></td>
+                  <td><input type="number" value="220"></td>
+                  <td><input type="number" value="280"></td>
+                </tr>
+                <tr>
+                  <td class="row-header"><input type="text" value="Product B" class="row-label-input"></td>
+                  <td><input type="number" value="80"></td>
+                  <td><input type="number" value="95"></td>
+                  <td><input type="number" value="110"></td>
+                  <td><input type="number" value="140"></td>
+                  <td><input type="number" value="175"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Paste modal -->
+          <div id="pasteModal" class="modal" style="display:none;">
+            <div class="modal-content">
+              <h3>Paste Data</h3>
+              <p>Paste tab-separated data from Excel or Google Sheets below. First row = column headers, first column = series names.</p>
+              <textarea id="pasteArea" rows="10" placeholder="Paste here..."></textarea>
+              <div class="modal-actions">
+                <button id="pasteConfirm" class="btn primary">Import</button>
+                <button id="pasteCancel" class="btn">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </section>
 
-      <!-- Chart Preview -->
-      <section class="preview-section">
-        <div class="preview-header">
-          <h2>Preview</h2>
-        </div>
-        <div class="chart-container">
-          <canvas id="chartPreview"></canvas>
-        </div>
-      </section>
+        <!-- Chart Preview -->
+        <section class="preview-section">
+          <div class="preview-header">
+            <h2>Preview</h2>
+          </div>
+          <div class="chart-container">
+            <canvas id="chartPreview"></canvas>
+          </div>
+        </section>
 
-      <!-- Export -->
-      <div class="export-bar">
-        <button id="exportBtn" class="btn primary large">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2v10m0 0l-3-3m3 3l3-3M3 14v2a2 2 0 002 2h10a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Export to PowerPoint
-        </button>
+        <!-- Export -->
+        <div class="export-bar">
+          <button id="exportBtn" class="btn primary large">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2v10m0 0l-3-3m3 3l3-3M3 14v2a2 2 0 002 2h10a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Export to PowerPoint
+          </button>
+        </div>
+      </div>
+
+      <!-- ====== MARVIN TABLE CONTENT ====== -->
+      <div id="tableContent" style="display:none;">
+        <!-- Table Data Entry -->
+        <section class="data-section">
+          <div class="data-header">
+            <h2>Table Data <span class="hint">(edit cell text directly)</span></h2>
+          </div>
+          <div class="table-wrapper">
+            <div id="mtDataGrid" class="mt-data-grid"></div>
+          </div>
+        </section>
+
+        <!-- Table Preview -->
+        <section class="preview-section">
+          <div class="preview-header">
+            <h2>Preview</h2>
+          </div>
+          <div class="mt-preview-container" id="mtPreview"></div>
+        </section>
+
+        <!-- Export -->
+        <div class="export-bar">
+          <button id="exportTableBtn" class="btn primary large">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2v10m0 0l-3-3m3 3l3-3M3 14v2a2 2 0 002 2h10a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Export Table to PowerPoint
+          </button>
+        </div>
       </div>
     </div>
   </main>
+
+  <!-- Hidden color picker for series -->
+  <input type="color" id="hiddenColorPicker" style="position:absolute;visibility:hidden;width:0;height:0;">
 
   <script src="app.js"></script>
 </body>

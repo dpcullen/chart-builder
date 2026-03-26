@@ -35,10 +35,10 @@ body {
 header {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 16px 24px;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
 }
 
 .logo {
@@ -55,14 +55,46 @@ header {
 
 .tagline {
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: 13px;
+  margin-left: auto;
+}
+
+/* Mode Tabs */
+.mode-tabs {
+  display: flex;
+  gap: 2px;
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 3px;
+}
+
+.mode-tab {
+  padding: 6px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-secondary);
+  transition: all 0.15s;
+}
+
+.mode-tab:hover {
+  color: var(--text);
+}
+
+.mode-tab.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow);
 }
 
 /* Main Layout */
 main {
   display: flex;
   gap: 0;
-  height: calc(100vh - 65px);
+  height: calc(100vh - 57px);
 }
 
 /* Controls Panel */
@@ -92,6 +124,20 @@ main {
   color: var(--text-secondary);
   margin-bottom: 10px;
   font-weight: 600;
+}
+
+.control-section h2 .hint {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+  font-size: 10px;
+  opacity: 0.7;
+}
+
+.hint {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 400;
 }
 
 /* Chart Type Grid */
@@ -150,7 +196,8 @@ main {
 }
 
 .option-row input[type="text"],
-.option-row select {
+.option-row select,
+.option-row .num-input {
   width: 100%;
   padding: 6px 10px;
   border: 1px solid var(--border);
@@ -198,6 +245,55 @@ main {
   font-size: 12px;
   border: 1px solid var(--border);
   border-radius: 4px;
+}
+
+/* Series Color List */
+.series-color-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.series-color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.series-color-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+
+.series-color-swatch:hover {
+  border-color: var(--primary);
+  transform: scale(1.1);
+}
+
+.series-color-label {
+  flex: 1;
+  color: var(--text);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Color input */
+.color-input-full {
+  width: 100%;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  background: var(--surface);
 }
 
 /* Theme Grid */
@@ -473,6 +569,76 @@ main {
   gap: 8px;
   justify-content: flex-end;
   margin-top: 12px;
+}
+
+/* ============================================
+   Marvin Table Styles
+   ============================================ */
+
+.mt-data-grid {
+  display: grid;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.mt-data-grid input {
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  font-size: 13px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+}
+
+.mt-data-grid input:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+  z-index: 1;
+  position: relative;
+}
+
+.mt-data-grid input.mt-header-cell {
+  font-weight: 700;
+  background: var(--primary-light);
+}
+
+/* Marvin Table Preview */
+.mt-preview-container {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  box-shadow: var(--shadow);
+  overflow: auto;
+}
+
+.mt-preview-table {
+  display: grid;
+  max-width: 100%;
+}
+
+.mt-preview-cell {
+  padding: 10px 16px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  word-break: break-word;
+  min-height: 40px;
+}
+
+.mt-preview-cell.mt-header {
+  font-weight: 700;
+  color: #fff;
 }
 
 /* Scrollbar */

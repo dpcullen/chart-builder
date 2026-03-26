@@ -17,6 +17,9 @@ let currentChart = null;
 let state = {
   chartType: 'column',
   theme: 'corporate',
+  seriesColors: [],      // per-series color overrides
+  elementColors: {},      // per-element overrides: "seriesIdx-colIdx" -> color
+  mode: 'chart',          // 'chart' or 'table'
 };
 
 // ---- DOM Refs ----
@@ -25,6 +28,7 @@ const $$ = (s) => document.querySelectorAll(s);
 
 // ---- Initialization ----
 document.addEventListener('DOMContentLoaded', () => {
+  bindModeTabs();
   bindChartTypeButtons();
   bindThemeButtons();
   bindOptionListeners();
@@ -33,8 +37,33 @@ document.addEventListener('DOMContentLoaded', () => {
   bindPasteModal();
   bindExport();
   updateCagrSelectors();
+  updateSeriesColorList();
   renderChart();
+  // Marvin table
+  bindMarvinControls();
+  renderMarvinDataGrid();
+  renderMarvinPreview();
 });
+
+// ---- Mode Tabs ----
+function bindModeTabs() {
+  $$('.mode-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      $$('.mode-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      state.mode = tab.dataset.mode;
+      const isChart = state.mode === 'chart';
+      $('#chartControls').style.display = isChart ? '' : 'none';
+      $('#tableControls').style.display = isChart ? 'none' : '';
+      $('#chartContent').style.display = isChart ? '' : 'none';
+      $('#tableContent').style.display = isChart ? 'none' : '';
+      if (!isChart) {
+        renderMarvinDataGrid();
+        renderMarvinPreview();
+      }
+    });
+  });
+}
 
 // ---- Chart Type Buttons ----
 function bindChartTypeButtons() {
@@ -55,9 +84,53 @@ function bindThemeButtons() {
       $$('.theme-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.theme = btn.dataset.theme;
+      // Reset per-series overrides when theme changes
+      state.seriesColors = [];
+      state.elementColors = {};
+      updateSeriesColorList();
       renderChart();
     });
   });
+}
+
+// ---- Series Color Picker ----
+function updateSeriesColorList() {
+  const { series } = getTableData();
+  const themeColors = THEMES[state.theme] || THEMES.corporate;
+  const container = $('#seriesColorList');
+  container.innerHTML = '';
+
+  series.forEach((s, i) => {
+    const color = state.seriesColors[i] || themeColors[i % themeColors.length];
+    const row = document.createElement('div');
+    row.className = 'series-color-row';
+    row.innerHTML = `
+      <div class="series-color-swatch" style="background:${color}" data-series="${i}" title="Click to change color for ${s.label}"></div>
+      <span class="series-color-label">${s.label}</span>
+    `;
+    container.appendChild(row);
+  });
+
+  // Bind click on swatches
+  container.querySelectorAll('.series-color-swatch').forEach(swatch => {
+    swatch.addEventListener('click', () => {
+      const idx = parseInt(swatch.dataset.series);
+      const picker = $('#hiddenColorPicker');
+      const currentColor = state.seriesColors[idx] || themeColors[idx % themeColors.length];
+      picker.value = currentColor;
+      picker.onchange = () => {
+        state.seriesColors[idx] = picker.value;
+        updateSeriesColorList();
+        renderChart();
+      };
+      picker.click();
+    });
+  });
+}
+
+function getSeriesColor(seriesIdx) {
+  const themeColors = THEMES[state.theme] || THEMES.corporate;
+  return state.seriesColors[seriesIdx] || themeColors[seriesIdx % themeColors.length];
 }
 
 // ---- Options Listeners ----
@@ -84,6 +157,7 @@ function bindOptionListeners() {
 function bindDataListeners() {
   $('#dataTable').addEventListener('input', () => {
     updateCagrSelectors();
+    updateSeriesColorList();
     renderChart();
   });
 }
@@ -114,6 +188,7 @@ function bindTableButtons() {
       Array(colCount).fill('<td><input type="number" value="0"></td>').join('');
     tbody.appendChild(tr);
     updateCagrSelectors();
+    updateSeriesColorList();
     renderChart();
   });
 
@@ -132,6 +207,7 @@ function bindTableButtons() {
     if (tbody.children.length > 1) {
       tbody.removeChild(tbody.lastElementChild);
       updateCagrSelectors();
+      updateSeriesColorList();
       renderChart();
     }
   });
@@ -155,7 +231,6 @@ function bindPasteModal() {
       alert('Data must have at least 2 columns and 2 rows (header + 1 data row).');
       return;
     }
-    // Build table
     const headers = rows[0];
     const thead = $('#dataTable thead tr');
     thead.innerHTML = '<th class="row-header"></th>' +
@@ -169,7 +244,10 @@ function bindPasteModal() {
       tbody.appendChild(tr);
     });
     $('#pasteModal').style.display = 'none';
+    state.seriesColors = [];
+    state.elementColors = {};
     updateCagrSelectors();
+    updateSeriesColorList();
     renderChart();
   });
 }
@@ -233,7 +311,6 @@ function computeCagr(startVal, endVal, periods) {
 // ---- Render Chart Preview ----
 function renderChart() {
   const { headers, series } = getTableData();
-  const colors = THEMES[state.theme] || THEMES.corporate;
   const type = state.chartType;
   const showLegend = $('#showLegend').checked;
   const showDataLabels = $('#showDataLabels').checked;
@@ -245,8 +322,10 @@ function renderChart() {
 
   const ctx = $('#chartPreview').getContext('2d');
 
-  // Map chart type to Chart.js config
-  let chartJsType, datasets, options;
+  // Resolve colors per series
+  const seriesColors = series.map((_, i) => getSeriesColor(i));
+
+  let chartJsType, datasets;
   const baseOptions = {
     responsive: true,
     maintainAspectRatio: false,
@@ -301,7 +380,7 @@ function renderChart() {
     datasets = series.map((s, i) => ({
       label: s.label,
       data: type === 'hundredPercent' ? computePercentData(series, i) : s.values,
-      backgroundColor: colors[i % colors.length],
+      backgroundColor: resolveBarColors(i, s.values.length, seriesColors[i]),
       borderRadius: 3,
     }));
     if (type === 'stackedColumn' || type === 'hundredPercent') {
@@ -320,7 +399,7 @@ function renderChart() {
     datasets = series.map((s, i) => ({
       label: s.label,
       data: s.values,
-      backgroundColor: colors[i % colors.length],
+      backgroundColor: resolveBarColors(i, s.values.length, seriesColors[i]),
       borderRadius: 3,
     }));
     baseOptions.indexAxis = 'y';
@@ -336,23 +415,22 @@ function renderChart() {
     datasets = series.map((s, i) => ({
       label: s.label,
       data: s.values,
-      borderColor: colors[i % colors.length],
-      backgroundColor: type === 'area' ? hexToRgba(colors[i % colors.length], 0.15) : 'transparent',
+      borderColor: seriesColors[i],
+      backgroundColor: type === 'area' ? hexToRgba(seriesColors[i], 0.15) : 'transparent',
       fill: type === 'area',
       tension: 0.3,
       pointRadius: 4,
-      pointBackgroundColor: colors[i % colors.length],
+      pointBackgroundColor: seriesColors[i],
       borderWidth: 2.5,
     }));
     baseOptions.plugins.datalabels.align = 'top';
   } else if (type === 'pie' || type === 'doughnut') {
     chartJsType = type === 'doughnut' ? 'doughnut' : 'pie';
-    // For pie/doughnut use first series or sum across series per category
     const data = series.length === 1 ? series[0].values : headers.map((_, ci) =>
       series.reduce((sum, s) => sum + (s.values[ci] || 0), 0));
     datasets = [{
       data,
-      backgroundColor: headers.map((_, i) => colors[i % colors.length]),
+      backgroundColor: headers.map((_, i) => seriesColors[i % seriesColors.length]),
       borderWidth: 2,
       borderColor: '#fff',
     }];
@@ -371,7 +449,6 @@ function renderChart() {
         floating.push([0, v]);
         running = v;
       } else if (i === vals.length - 1) {
-        // Final total bar from 0
         floating.push([0, running + v]);
       } else {
         const start = running;
@@ -383,7 +460,7 @@ function renderChart() {
       label: series[0] ? series[0].label : 'Value',
       data: floating,
       backgroundColor: vals.map((v, i) =>
-        i === 0 || i === vals.length - 1 ? colors[0] : (v >= 0 ? colors[1] : '#EF4444')),
+        i === 0 || i === vals.length - 1 ? seriesColors[0] : (v >= 0 ? seriesColors[1 % seriesColors.length] : '#EF4444')),
       borderRadius: 3,
     }];
     baseOptions.plugins.datalabels.anchor = 'end';
@@ -399,7 +476,7 @@ function renderChart() {
         return {
           label: s.label,
           data: s.values,
-          backgroundColor: colors[0],
+          backgroundColor: resolveBarColors(i, s.values.length, seriesColors[0]),
           borderRadius: 3,
           type: 'bar',
           order: 2,
@@ -408,12 +485,12 @@ function renderChart() {
       return {
         label: s.label,
         data: s.values,
-        borderColor: colors[i % colors.length],
+        borderColor: seriesColors[i],
         backgroundColor: 'transparent',
         type: 'line',
         tension: 0.3,
         pointRadius: 4,
-        pointBackgroundColor: colors[i % colors.length],
+        pointBackgroundColor: seriesColors[i],
         borderWidth: 2.5,
         order: 1,
         yAxisID: 'y',
@@ -421,13 +498,12 @@ function renderChart() {
     });
   } else if (type === 'scatter') {
     chartJsType = 'scatter';
-    // Use first series as X, second as Y
     const xVals = series[0] ? series[0].values : [];
     const yVals = series[1] ? series[1].values : xVals;
     datasets = [{
       label: (series[1] ? series[1].label : series[0]?.label) || 'Data',
       data: xVals.map((x, i) => ({ x, y: yVals[i] || 0 })),
-      backgroundColor: colors[0],
+      backgroundColor: seriesColors[0],
       pointRadius: 6,
     }];
     baseOptions.plugins.datalabels.display = false;
@@ -435,8 +511,7 @@ function renderChart() {
     delete baseOptions.scales.y.grid;
   }
 
-  // CAGR annotation
-  const annotations = [];
+  // CAGR
   if ($('#showCagr').checked && type !== 'pie' && type !== 'doughnut' && type !== 'scatter') {
     const startIdx = parseInt($('#cagrStart').value) || 0;
     const endIdx = parseInt($('#cagrEnd').value) || headers.length - 1;
@@ -459,17 +534,25 @@ function renderChart() {
     }
   }
 
-  const config = {
+  currentChart = new Chart(ctx, {
     type: chartJsType,
     data: { labels: headers, datasets },
     options: baseOptions,
     plugins: [ChartDataLabels, cagrPlugin],
-  };
-
-  currentChart = new Chart(ctx, config);
+  });
 }
 
-// CAGR drawing plugin for Chart.js
+// Resolve per-element colors for bar charts (supports double-click overrides)
+function resolveBarColors(seriesIdx, count, defaultColor) {
+  const colors = [];
+  for (let c = 0; c < count; c++) {
+    const key = `${seriesIdx}-${c}`;
+    colors.push(state.elementColors[key] || defaultColor);
+  }
+  return colors;
+}
+
+// CAGR drawing plugin
 const cagrPlugin = {
   id: 'cagrLine',
   afterDraw(chart) {
@@ -494,34 +577,21 @@ const cagrPlugin = {
     ctx.strokeStyle = '#EF4444';
     ctx.lineWidth = 1.5;
     ctx.setLineDash([4, 3]);
-
-    // Horizontal line
     ctx.beginPath();
     ctx.moveTo(startX, lineY);
     ctx.lineTo(endX, lineY);
     ctx.stroke();
 
-    // Arrows
     ctx.setLineDash([]);
-    // Left arrow down
-    ctx.beginPath();
-    ctx.moveTo(startX, lineY - 6);
-    ctx.lineTo(startX, lineY + 6);
-    ctx.stroke();
-    // Right arrow down
-    ctx.beginPath();
-    ctx.moveTo(endX, lineY - 6);
-    ctx.lineTo(endX, lineY + 6);
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(startX, lineY - 6); ctx.lineTo(startX, lineY + 6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(endX, lineY - 6); ctx.lineTo(endX, lineY + 6); ctx.stroke();
 
-    // Label
     const midX = (startX + endX) / 2;
     ctx.fillStyle = '#EF4444';
     ctx.font = 'bold 11px -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     ctx.fillText(`CAGR: ${state.cagrValue.toFixed(1)}%`, midX, lineY - 4);
-
     ctx.restore();
   }
 };
@@ -543,14 +613,16 @@ function hexToRgba(hex, alpha) {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
-// ---- PowerPoint Export ----
+// ============================================
+//  PowerPoint Export — Charts
+// ============================================
 function bindExport() {
   $('#exportBtn').addEventListener('click', exportToPptx);
+  $('#exportTableBtn').addEventListener('click', exportMarvinTable);
 }
 
 function exportToPptx() {
   const { headers, series } = getTableData();
-  const colors = THEMES[state.theme] || THEMES.corporate;
   const type = state.chartType;
   const title = $('#chartTitle').value;
   const subtitle = $('#chartSubtitle').value;
@@ -561,59 +633,58 @@ function exportToPptx() {
   const layout = $('#slideLayout').value;
   const fontSizeOpt = $('#fontSize').value;
 
+  // Resolve colors
+  const colors = series.map((_, i) => getSeriesColor(i));
+
   const pptx = new PptxGenJS();
   pptx.defineLayout({ name: 'WIDE', width: 13.333, height: 7.5 });
   pptx.layout = 'WIDE';
-
   const slide = pptx.addSlide();
 
-  // Layout positions (inches) for widescreen 16:9
+  // Layout positions
   let chartPos;
   switch (layout) {
     case 'full':
-      chartPos = { x: 0.3, y: title ? 1.0 : 0.3, w: 12.7, h: title ? 5.8 : 6.8 };
-      break;
+      chartPos = { x: 0.3, y: title ? 1.0 : 0.3, w: 12.7, h: title ? 5.8 : 6.8 }; break;
     case 'left':
-      chartPos = { x: 0.3, y: title ? 1.0 : 0.3, w: 6.2, h: title ? 5.8 : 6.8 };
-      break;
+      chartPos = { x: 0.3, y: title ? 1.0 : 0.3, w: 6.2, h: title ? 5.8 : 6.8 }; break;
     case 'right':
-      chartPos = { x: 6.8, y: title ? 1.0 : 0.3, w: 6.2, h: title ? 5.8 : 6.8 };
-      break;
+      chartPos = { x: 6.8, y: title ? 1.0 : 0.3, w: 6.2, h: title ? 5.8 : 6.8 }; break;
     case 'top':
-      chartPos = { x: 0.3, y: title ? 1.0 : 0.3, w: 12.7, h: title ? 2.8 : 3.3 };
-      break;
+      chartPos = { x: 0.3, y: title ? 1.0 : 0.3, w: 12.7, h: title ? 2.8 : 3.3 }; break;
     case 'bottom':
-      chartPos = { x: 0.3, y: 3.5, w: 12.7, h: 3.5 };
-      break;
-    default: // center
+      chartPos = { x: 0.3, y: 3.5, w: 12.7, h: 3.5 }; break;
+    default:
       chartPos = { x: 1.0, y: title ? 1.2 : 0.5, w: 11.3, h: title ? 5.2 : 6.2 };
   }
 
-  // Auto font size
+  // Consistent font sizing: one base size for everything, title is larger
   const numCols = headers.length;
   const numSeries = series.length;
-  let fontSize;
+  let baseFontSize;
   if (fontSizeOpt === 'auto') {
-    if (numCols <= 4 && numSeries <= 3) fontSize = 12;
-    else if (numCols <= 8 && numSeries <= 5) fontSize = 10;
-    else if (numCols <= 12) fontSize = 9;
-    else fontSize = 8;
+    if (numCols <= 4 && numSeries <= 3) baseFontSize = 11;
+    else if (numCols <= 8 && numSeries <= 5) baseFontSize = 10;
+    else if (numCols <= 12) baseFontSize = 9;
+    else baseFontSize = 8;
   } else {
-    fontSize = parseInt(fontSizeOpt);
+    baseFontSize = parseInt(fontSizeOpt);
   }
+  const titleFontSize = Math.max(baseFontSize + 10, 18);
+  const subtitleFontSize = Math.max(baseFontSize + 2, 12);
 
-  // Title
+  // Title (editable text box in PPT)
   if (title) {
     slide.addText(title, {
-      x: chartPos.x, y: 0.3, w: chartPos.w,
-      fontSize: 22, bold: true, color: '1a1d23',
+      x: chartPos.x, y: 0.3, w: chartPos.w, h: 0.45,
+      fontSize: titleFontSize, bold: true, color: '1a1d23',
       fontFace: 'Calibri',
     });
   }
   if (subtitle) {
     slide.addText(subtitle, {
-      x: chartPos.x, y: 0.65, w: chartPos.w,
-      fontSize: 14, color: '6b7280',
+      x: chartPos.x, y: 0.7, w: chartPos.w, h: 0.3,
+      fontSize: subtitleFontSize, color: '6b7280',
       fontFace: 'Calibri',
     });
   }
@@ -621,30 +692,27 @@ function exportToPptx() {
   // Source note
   if (source) {
     slide.addText(source, {
-      x: chartPos.x, y: 7.0, w: chartPos.w,
-      fontSize: 8, color: '9CA3AF', italic: true,
+      x: chartPos.x, y: 7.0, w: chartPos.w, h: 0.25,
+      fontSize: Math.max(baseFontSize - 2, 7), color: '9CA3AF', italic: true,
       fontFace: 'Calibri',
     });
   }
 
-  // Map to PptxGenJS chart types
+  // Chart data
   const pptxChartData = buildPptxChartData(type, headers, series, colors);
 
-  // Chart options
+  // All chart text uses baseFontSize for consistency
   const chartOpts = {
-    x: chartPos.x,
-    y: chartPos.y,
-    w: chartPos.w,
-    h: chartPos.h,
+    x: chartPos.x, y: chartPos.y, w: chartPos.w, h: chartPos.h,
     showLegend: showLegend && series.length > 1,
     legendPos: 'b',
-    legendFontSize: Math.max(fontSize - 1, 7),
+    legendFontSize: baseFontSize,
     showTitle: false,
     showValue: showDataLabels,
-    dataLabelFontSize: Math.max(fontSize - 1, 7),
+    dataLabelFontSize: baseFontSize,
     dataLabelColor: '333333',
-    catAxisLabelFontSize: fontSize,
-    valAxisLabelFontSize: fontSize,
+    catAxisLabelFontSize: baseFontSize,
+    valAxisLabelFontSize: baseFontSize,
     catGridLine: showGrid ? { color: 'E2E5EA', size: 0.5 } : { style: 'none' },
     valGridLine: showGrid ? { color: 'E2E5EA', size: 0.5 } : { style: 'none' },
     chartColors: colors.map(c => c.replace('#', '')),
@@ -652,7 +720,6 @@ function exportToPptx() {
     catAxisOrientation: 'minMax',
   };
 
-  // Handle specific chart types
   let pptxChartType;
   if (type === 'column' || type === 'combo') {
     pptxChartType = pptx.ChartType.bar;
@@ -683,6 +750,7 @@ function exportToPptx() {
     pptxChartType = pptx.ChartType.pie;
     chartOpts.showPercent = true;
     chartOpts.showValue = false;
+    chartOpts.dataLabelFontSize = baseFontSize;
     delete chartOpts.catGridLine;
     delete chartOpts.valGridLine;
     delete chartOpts.catAxisLabelFontSize;
@@ -691,12 +759,12 @@ function exportToPptx() {
     pptxChartType = pptx.ChartType.doughnut;
     chartOpts.showPercent = true;
     chartOpts.showValue = false;
+    chartOpts.dataLabelFontSize = baseFontSize;
     delete chartOpts.catGridLine;
     delete chartOpts.valGridLine;
     delete chartOpts.catAxisLabelFontSize;
     delete chartOpts.valAxisLabelFontSize;
   } else if (type === 'waterfall') {
-    // Waterfall: use stacked bar with invisible base
     pptxChartType = pptx.ChartType.bar;
     chartOpts.barDir = 'col';
     chartOpts.barGrouping = 'stacked';
@@ -707,46 +775,21 @@ function exportToPptx() {
     chartOpts.showValue = false;
   }
 
-  // Handle combo chart (bar + line)
-  if (type === 'combo' && series.length >= 2) {
-    const barData = [{
-      name: series[0].label,
-      labels: headers,
-      values: series[0].values,
-    }];
-    const lineData = series.slice(1).map(s => ({
-      name: s.label,
-      labels: headers,
-      values: s.values,
-    }));
+  slide.addChart(pptxChartType, pptxChartData, chartOpts);
 
-    slide.addChart(
-      [pptx.ChartType.bar, pptx.ChartType.line],
-      [barData, lineData].flat().map((d, i) => ({
-        type: i === 0 ? pptx.ChartType.bar : pptx.ChartType.line,
-        data: [d],
-      })) ? pptxChartData : pptxChartData,
-      chartOpts
-    );
-  } else {
-    slide.addChart(pptxChartType, pptxChartData, chartOpts);
-  }
-
-  // CAGR annotation as text box
+  // CAGR annotation
   if ($('#showCagr').checked && state.cagrValue && type !== 'pie' && type !== 'doughnut') {
     const startIdx = state.cagrStartIdx || 0;
     const endIdx = state.cagrEndIdx || headers.length - 1;
     const cagrText = `CAGR: ${state.cagrValue.toFixed(1)}%`;
-    // Position CAGR above chart
     const cagrX = chartPos.x + (chartPos.w * (startIdx + endIdx) / (2 * (headers.length - 1 || 1))) - 0.5;
     const cagrY = chartPos.y - 0.3;
     slide.addText(cagrText, {
       x: Math.max(cagrX, chartPos.x), y: Math.max(cagrY, 0.1),
       w: 1.5, h: 0.3,
-      fontSize: 10, bold: true, color: 'EF4444',
+      fontSize: baseFontSize, bold: true, color: 'EF4444',
       fontFace: 'Calibri', align: 'center',
     });
-    // Draw bracket lines using shapes
     const bracketY = chartPos.y - 0.05;
     const startX = chartPos.x + chartPos.w * startIdx / (headers.length - 1 || 1);
     const endX = chartPos.x + chartPos.w * endIdx / (headers.length - 1 || 1);
@@ -756,7 +799,6 @@ function exportToPptx() {
     });
   }
 
-  // Export
   pptx.writeFile({ fileName: `${title || 'chart'}.pptx` });
 }
 
@@ -769,35 +811,17 @@ function buildPptxChartData(type, headers, series, colors) {
 
   if (type === 'waterfall') {
     const vals = series[0] ? series[0].values : [];
-    const base = [];
-    const increases = [];
-    const decreases = [];
+    const base = [], increases = [], decreases = [];
     let running = 0;
-
     vals.forEach((v, i) => {
-      if (i === 0) {
-        base.push(0);
-        increases.push(v);
-        decreases.push(0);
-        running = v;
-      } else if (i === vals.length - 1) {
-        base.push(0);
-        increases.push(running + v);
-        decreases.push(0);
-      } else {
-        if (v >= 0) {
-          base.push(running);
-          increases.push(v);
-          decreases.push(0);
-        } else {
-          base.push(running + v);
-          increases.push(0);
-          decreases.push(-v);
-        }
+      if (i === 0) { base.push(0); increases.push(v); decreases.push(0); running = v; }
+      else if (i === vals.length - 1) { base.push(0); increases.push(running + v); decreases.push(0); }
+      else {
+        if (v >= 0) { base.push(running); increases.push(v); decreases.push(0); }
+        else { base.push(running + v); increases.push(0); decreases.push(-v); }
         running += v;
       }
     });
-
     return [
       { name: 'Base', labels: headers, values: base },
       { name: 'Increase', labels: headers, values: increases },
@@ -811,9 +835,183 @@ function buildPptxChartData(type, headers, series, colors) {
     return [{ name: series[1]?.label || 'Y', values: xVals.map((x, i) => ({ x, y: yVals[i] || 0 })) }];
   }
 
-  return series.map(s => ({
-    name: s.label,
-    labels: headers,
-    values: s.values,
-  }));
+  return series.map(s => ({ name: s.label, labels: headers, values: s.values }));
 }
+
+
+// ============================================
+//  Marvin Table
+// ============================================
+let mtData = [];  // 2D array of cell text
+
+function bindMarvinControls() {
+  ['mtRows', 'mtCols', 'mtHeaderRow', 'mtHeaderCol',
+   'mtRowDividers', 'mtColDividers', 'mtHeaderColor',
+   'mtCellColor', 'mtTextColor', 'mtBorderRadius', 'mtCellGap'].forEach(id => {
+    const el = $('#' + id);
+    if (el) {
+      el.addEventListener('input', () => { renderMarvinDataGrid(); renderMarvinPreview(); });
+      el.addEventListener('change', () => { renderMarvinDataGrid(); renderMarvinPreview(); });
+    }
+  });
+}
+
+function getMarvinConfig() {
+  return {
+    rows: parseInt($('#mtRows').value) || 3,
+    cols: parseInt($('#mtCols').value) || 3,
+    headerRow: $('#mtHeaderRow').checked,
+    headerCol: $('#mtHeaderCol').checked,
+    rowDividers: $('#mtRowDividers').checked,
+    colDividers: $('#mtColDividers').checked,
+    headerColor: $('#mtHeaderColor').value,
+    cellColor: $('#mtCellColor').value,
+    textColor: $('#mtTextColor').value,
+    borderRadius: parseInt($('#mtBorderRadius').value) || 0,
+    cellGap: parseInt($('#mtCellGap').value) || 0,
+  };
+}
+
+function ensureMtData(rows, cols) {
+  // Grow/shrink mtData to match
+  while (mtData.length < rows) mtData.push([]);
+  mtData.length = rows;
+  for (let r = 0; r < rows; r++) {
+    while (mtData[r].length < cols) mtData[r].push('');
+    mtData[r].length = cols;
+  }
+}
+
+function renderMarvinDataGrid() {
+  const cfg = getMarvinConfig();
+  ensureMtData(cfg.rows, cfg.cols);
+
+  const grid = $('#mtDataGrid');
+  grid.style.gridTemplateColumns = `repeat(${cfg.cols}, 1fr)`;
+  grid.innerHTML = '';
+
+  for (let r = 0; r < cfg.rows; r++) {
+    for (let c = 0; c < cfg.cols; c++) {
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.value = mtData[r][c];
+      inp.placeholder = `R${r+1}C${c+1}`;
+      const isHeader = (cfg.headerRow && r === 0) || (cfg.headerCol && c === 0);
+      if (isHeader) inp.classList.add('mt-header-cell');
+      inp.addEventListener('input', (e) => {
+        mtData[r][c] = e.target.value;
+        renderMarvinPreview();
+      });
+      grid.appendChild(inp);
+    }
+  }
+}
+
+function renderMarvinPreview() {
+  const cfg = getMarvinConfig();
+  ensureMtData(cfg.rows, cfg.cols);
+  const container = $('#mtPreview');
+
+  const gap = cfg.cellGap + 'px';
+  let html = `<div class="mt-preview-table" style="grid-template-columns:repeat(${cfg.cols}, 1fr); gap:${gap}; width:100%;">`;
+
+  for (let r = 0; r < cfg.rows; r++) {
+    for (let c = 0; c < cfg.cols; c++) {
+      const isHeader = (cfg.headerRow && r === 0) || (cfg.headerCol && c === 0);
+      const bg = isHeader ? cfg.headerColor : cfg.cellColor;
+      const textColor = isHeader ? '#ffffff' : cfg.textColor;
+      const radius = cfg.borderRadius + 'px';
+      const text = mtData[r][c] || '';
+
+      // Divider borders
+      let borderRight = 'none';
+      let borderBottom = 'none';
+      if (cfg.colDividers && c < cfg.cols - 1) borderRight = '1px solid rgba(0,0,0,0.12)';
+      if (cfg.rowDividers && r < cfg.rows - 1) borderBottom = '1px solid rgba(0,0,0,0.12)';
+
+      html += `<div class="mt-preview-cell ${isHeader ? 'mt-header' : ''}"
+        style="background:${bg}; color:${textColor}; border-radius:${radius};
+               border-right:${borderRight}; border-bottom:${borderBottom};">
+        ${escHtml(text)}
+      </div>`;
+    }
+  }
+
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// Export Marvin Table to PPT as individual text boxes (not a table)
+function exportMarvinTable() {
+  const cfg = getMarvinConfig();
+  ensureMtData(cfg.rows, cfg.cols);
+
+  const pptx = new PptxGenJS();
+  pptx.defineLayout({ name: 'WIDE', width: 13.333, height: 7.5 });
+  pptx.layout = 'WIDE';
+  const slide = pptx.addSlide();
+
+  // Table area
+  const tableX = 1.0;
+  const tableY = 0.8;
+  const tableW = 11.3;
+  const tableH = 5.5;
+  const gapInches = cfg.cellGap * 0.015; // rough px to inches
+  const cellW = (tableW - gapInches * (cfg.cols - 1)) / cfg.cols;
+  const cellH = (tableH - gapInches * (cfg.rows - 1)) / cfg.rows;
+  const borderRadiusPt = cfg.borderRadius * 1.5; // px to approx pt
+
+  for (let r = 0; r < cfg.rows; r++) {
+    for (let c = 0; c < cfg.cols; c++) {
+      const isHeader = (cfg.headerRow && r === 0) || (cfg.headerCol && c === 0);
+      const bg = isHeader ? cfg.headerColor : cfg.cellColor;
+      const textColor = isHeader ? 'FFFFFF' : cfg.textColor.replace('#', '');
+      const text = mtData[r][c] || '';
+
+      const x = tableX + c * (cellW + gapInches);
+      const y = tableY + r * (cellH + gapInches);
+
+      // Use rounded rectangle shape for each cell
+      slide.addText(text, {
+        x, y, w: cellW, h: cellH,
+        fill: { color: bg.replace('#', '') },
+        color: textColor,
+        fontSize: 11,
+        fontFace: 'Calibri',
+        bold: isHeader,
+        align: 'center',
+        valign: 'middle',
+        shape: pptx.ShapeType.roundRect,
+        rectRadius: borderRadiusPt / 100,
+      });
+    }
+  }
+
+  pptx.writeFile({ fileName: 'marvin-table.pptx' });
+}
+
+
+// ============================================
+//  Chart canvas click — double-click to color individual element
+// ============================================
+document.addEventListener('DOMContentLoaded', () => {
+  $('#chartPreview').addEventListener('dblclick', (e) => {
+    if (!currentChart) return;
+    const points = currentChart.getElementsAtEventForMode(e, 'nearest', { intersect: true }, false);
+    if (points.length === 0) return;
+
+    const pt = points[0];
+    const seriesIdx = pt.datasetIndex;
+    const colIdx = pt.index;
+    const key = `${seriesIdx}-${colIdx}`;
+    const currentColor = state.elementColors[key] || getSeriesColor(seriesIdx);
+
+    const picker = $('#hiddenColorPicker');
+    picker.value = currentColor;
+    picker.onchange = () => {
+      state.elementColors[key] = picker.value;
+      renderChart();
+    };
+    picker.click();
+  });
+});
